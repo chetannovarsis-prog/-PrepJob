@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepJob - Career Board & Preparation Hub</title>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div class="brand-icon">P</div>
+          <div class="brand-name">PrepJob</div>
+        </div>
+        <button id="theme-toggle" class="btn btn-secondary" title="Toggle Theme" style="padding: 0.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; cursor: pointer; flex-shrink: 0;">
+          <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      
+      <nav class="nav-menu">
+        <a class="nav-item active" id="nav-jobs" data-view="jobs">
+          <i data-lucide="briefcase"></i>
+          <span>Job Board</span>
+        </a>
+        <a class="nav-item" id="nav-companies" data-view="companies">
+          <i data-lucide="building-2"></i>
+          <span>Company Guides</span>
+        </a>
+        <a class="nav-item" id="nav-prep" data-view="prep">
+          <i data-lucide="book-open"></i>
+          <span>Prep Dashboard</span>
+        </a>
+        <a class="nav-item" id="nav-dsa" data-view="dsa">
+          <i data-lucide="code-2"></i>
+          <span>DSA Sheet</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer" id="sidebar-auth-section">
+        <!-- Loaded dynamically by app.js -->
+      </div>
+    </aside>
+    
+    <!-- Main Dynamically Swapped Content Area -->
+    <main class="main-content" id="main-view">
+      <!-- Views are loaded here dynamically by app.js -->
+    </main>
+
+  </div>
+
+  <!-- Job Application Modal -->
+  <div class="modal-overlay" id="apply-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-job-title">Apply to Job</h3>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <form id="apply-form">
+        <div class="modal-body">
+          <input type="hidden" id="apply-job-id" value="">
+          
+          <div class="form-group">
+            <label for="apply-name">Full Name *</label>
+            <input type="text" id="apply-name" class="form-input" placeholder="e.g. John Doe">
+            <span class="form-error" id="err-name">Name is required (min 3 chars).</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="apply-email">Email Address *</label>
+            <input type="email" id="apply-email" class="form-input" placeholder="e.g. john.doe@example.com">
+            <span class="form-error" id="err-email">Please enter a valid email address.</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="apply-phone">Phone Number *</label>
+            <input type="text" id="apply-phone" class="form-input" placeholder="e.g. +91 9876543210">
+            <span class="form-error" id="err-phone">Please enter a valid 10-15 digit phone number.</span>
+          </div>
+          
+          <div class="form-group">
+            <label for="apply-portfolio">Portfolio or GitHub URL</label>
+            <input type="url" id="apply-portfolio" class="form-input" placeholder="e.g. https://github.com/johndoe">
+            <span class="form-error" id="err-portfolio">Please enter a valid URL.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="apply-experience">Experience Level *</label>
+            <select id="apply-experience" class="form-input" style="background: rgba(255,255,255,0.03); border:1px solid var(--glass-border); color:#fff;">
+              <option value="" style="background: var(--bg-secondary); color:#fff;">Select experience</option>
+              <option value="Fresher" style="background: var(--bg-secondary); color:#fff;">Fresher / Student</option>
+              <option value="1-2 Years" style="background: var(--bg-secondary); color:#fff;">1-2 Years</option>
+              <option value="3+ Years" style="background: var(--bg-secondary); color:#fff;">3+ Years</option>
+            </select>
+            <span class="form-error" id="err-experience">Please select your experience.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="apply-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Success Alert Toast/Modal -->
+  <div class="modal-overlay" id="success-modal">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+      <div class="modal-body" style="padding: 3rem 2rem 2rem 2rem; display: flex; flex-direction: column; align-items: center; gap: 1.25rem;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--color-success-bg); color: var(--color-success); display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+          <i data-lucide="check-circle-2" style="width: 36px; height: 36px;"></i>
+        </div>
+        <h3>Application Sent!</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Your application has been successfully transmitted. You can track its status inside the Job Board.</p>
+        <button class="btn btn-primary" id="success-ok-btn" style="width: 100%; margin-top: 1rem;">Excellent</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sign-In Modal -->
+  <div class="modal-overlay" id="google-auth-modal">
+    <div class="modal-content" style="max-width: 420px; border-radius: var(--radius-lg);">
+      <div class="modal-header" style="border-bottom: none; padding-bottom: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <svg viewBox="0 0 24 24" width="22" height="22" style="display: block;">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+          </svg>
+          <span style="font-weight: 700; font-size: 1.1rem; color: #fff;">Sign in with Google</span>
+        </div>
+        <button class="modal-close" id="google-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="padding-top: 0.5rem; padding-bottom: 2rem;">
+        <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 1.5rem; text-align: center;">Choose an account to continue to <strong>PrepJob</strong></p>
+        
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <!-- Account Row 1 -->
+          <div class="quiz-option google-acc-row" data-email="john.doe@gmail.com" data-name="John Doe" data-avatar="JD" style="padding: 0.85rem 1rem;">
+            <div class="user-avatar" style="border: none; background: #4285F4; color: #fff; width: 36px; height: 36px; font-size: 0.9rem; margin-right: 0.5rem;">JD</div>
+            <div style="display: flex; flex-direction: column; text-align: left; flex-grow: 1;">
+              <span style="font-weight: 600; font-size: 0.9rem; color: #fff;">John Doe</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">john.doe@gmail.com</span>
+            </div>
+          </div>
+          
+          <!-- Account Row 2 -->
+          <div class="quiz-option google-acc-row" data-email="jane.smith@gmail.com" data-name="Jane Smith" data-avatar="JS" style="padding: 0.85rem 1rem;">
+            <div class="user-avatar" style="border: none; background: #e11d48; color: #fff; width: 36px; height: 36px; font-size: 0.9rem; margin-right: 0.5rem;">JS</div>
+            <div style="display: flex; flex-direction: column; text-align: left; flex-grow: 1;">
+              <span style="font-weight: 600; font-size: 0.9rem; color: #fff;">Jane Smith</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">jane.smith@gmail.com</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript App module -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
